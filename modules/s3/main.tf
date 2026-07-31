@@ -29,7 +29,7 @@ resource "aws_s3_bucket_ownership_controls" "this" {
 }
 
 resource "aws_s3_bucket_acl" "this" {
-  count      = var.create_bucket && var.acl == "private" ? 1 : 0
+  count      = var.create_bucket && var.acl == "private" && var.owner_controls != "BucketOwnerEnforced" ? 1 : 0
   depends_on = [aws_s3_bucket_ownership_controls.this]
   bucket     = aws_s3_bucket.this[0].id
   acl        = var.acl

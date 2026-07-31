@@ -106,7 +106,7 @@ variable "lifecycle_rules" {
 variable "object_expiration" {
   description = "Días para expirar objetos vigentes. 0 = sin expiración"
   type        = number
-  default     = 0
+  default     = 61
 }
 
 variable "noncurrent_version_expiration" {
