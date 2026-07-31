@@ -1,123 +1,122 @@
-variable "bucket_name" {
-    description = "The name of the S3 bucket"
-    type        = string    
-}
-
 variable "create_bucket" {
-    description = "A boolean that indicates whether to create the S3 bucket"
-    type        = bool
-    default     = true
+  description = "Controla si el bucket (y todos sus sub-recursos) se crean"
+  type        = bool
+  default     = true
 }
 
-variable "tags" {
-    description = "A map of tags to assign to the bucket"
-    type        = map(string)
-    default     = {}
+variable "bucket_name" {
+  description = "Nombre del bucket S3 (único globalmente)"
+  type        = string
 }
 
 variable "force_destroy" {
-    description = "A boolean that indicates all objects should be deleted from the bucket so that the bucket can be destroyed without error"
-    type        = bool
+  description = "Permite destruir el bucket aunque tenga objetos (solo ambientes no productivos)"
+  type        = bool
+  default     = false
 }
 
-variable "acl" {
-    description = "The ACL to apply to the S3 bucket"
-    type        = string
+variable "tags" {
+  description = "Tags adicionales para el bucket"
+  type        = map(string)
+  default     = {}
 }
 
 variable "enable_versioning" {
-    description = "A boolean that indicates whether versioning should be enabled for the S3 bucket"
-    type        = bool
+  description = "Habilita el versionado de objetos"
+  type        = bool
+  default     = true
+}
+
+variable "acl" {
+  description = "ACL del bucket (solo se aplica si es 'private')"
+  type        = string
+  default     = "private"
+}
+
+variable "owner_controls" {
+  description = "Object ownership: BucketOwnerEnforced, BucketOwnerPreferred u ObjectWriter. Vacío = no se crea el recurso"
+  type        = string
+  default     = "BucketOwnerEnforced"
+
+  validation {
+    condition     = contains(["", "BucketOwnerEnforced", "BucketOwnerPreferred", "ObjectWriter"], var.owner_controls)
+    error_message = "owner_controls debe ser '', 'BucketOwnerEnforced', 'BucketOwnerPreferred' u 'ObjectWriter'."
+  }
 }
 
 variable "encryption_algorithm" {
-    description = "The algorithm to use for server-side encryption"
-    type        = string
-}
+  description = "Algoritmo de cifrado por defecto: aws:kms o AES256"
+  type        = string
+  default     = "aws:kms"
 
-variable "block_public_policy" {
-    description = "A boolean that indicates whether to block public bucket policies"
-    type        = bool
-    default     = true
-}
-
-variable "ignore_public_acls" {
-    description = "A boolean that indicates whether to ignore public ACLs"
-    type        = bool
-    default     = true
-}
-
-variable "restrict_public_buckets" {
-    description = "A boolean that indicates whether to restrict public bucket access"
-    type        = bool
-    default     = true
-}
-
-
-variable "owner_controls" {
-    description = "A string that indicates the object ownership setting for the S3 bucket"
-    type        = string
-    default     = ""
-}
-
-variable "bucket_policy" {
-    description = "A JSON string that represents the bucket policy to apply to the S3 bucket"
-    type        = string
-    default     = ""
+  validation {
+    condition     = contains(["aws:kms", "AES256"], var.encryption_algorithm)
+    error_message = "encryption_algorithm debe ser 'aws:kms' o 'AES256'."
+  }
 }
 
 variable "kms_master_key_id" {
-    description = "The ID of the AWS KMS master key to use for server-side encryption"
-    type        = string
-    default     = ""
+  description = "ARN/ID de la llave KMS para cifrado (requerido si encryption_algorithm = aws:kms)"
+  type        = string
+  default     = null
 }
 
 variable "bucket_key_enabled" {
-    description = "A boolean that indicates whether to enable S3 Bucket Key for server-side encryption"
-    type        = bool
-    default     = true
+  description = "Habilita S3 Bucket Keys para reducir llamadas (y costo) a KMS"
+  type        = bool
+  default     = true
 }
 
-variable "object_expiration" {
-    description = "The number of days after which to expire objects in the S3 bucket"
-    type        = number
-    default     = 0
+variable "bucket_policy" {
+  description = "Bucket policy como objeto (se serializa con jsonencode)"
+  type        = any
+  default     = {}
 }
 
-variable "noncurrent_version_expiration" {
-    description = "The number of days after which to expire noncurrent versions of objects in the S3 bucket"
-    type        = number
-    default     = 90
+variable "block_public_acls" {
+  description = "Bloquea ACLs públicas nuevas"
+  type        = bool
+  default     = true
 }
 
-variable "abort_incomplete_multipart_upload" {
-    description = "The number of days after which to abort incomplete multipart uploads in the S3 bucket"
-    type        = number
-    default     = 7
+variable "ignore_public_acls" {
+  description = "Ignora ACLs públicas existentes"
+  type        = bool
+  default     = true
+}
+
+variable "block_public_policy" {
+  description = "Bloquea bucket policies públicas"
+  type        = bool
+  default     = true
+}
+
+variable "restrict_public_buckets" {
+  description = "Restringe el acceso público aunque la policy lo permita"
+  type        = bool
+  default     = true
 }
 
 variable "lifecycle_rules" {
-    description = "A list of lifecycle rules to apply to the S3 bucket"
-    type        = list(object({
-        id      = string
-        status  = string
-        filter  = object({
-            prefix = string
-        })
-        transition = list(object({
-            days          = number
-            storage_class = string
-        }))
-        expiration = object({
-            days = number
-        })
-        noncurrent_version_expiration = object({
-            days = number
-        })
-        abort_incomplete_multipart_upload = object({
-            days_after_initiation = number
-        })
-    }))
-    default     = []
-  
+  description = "Lista de reglas de lifecycle. Lista vacía = no se crea la configuración"
+  type        = any
+  default     = []
+}
+
+variable "object_expiration" {
+  description = "Días para expirar objetos vigentes. 0 = sin expiración"
+  type        = number
+  default     = 0
+}
+
+variable "noncurrent_version_expiration" {
+  description = "Días para expirar versiones no vigentes"
+  type        = number
+  default     = 90
+}
+
+variable "abort_incomplete_multipart_upload" {
+  description = "Días para abortar multipart uploads incompletos"
+  type        = number
+  default     = 7
 }
