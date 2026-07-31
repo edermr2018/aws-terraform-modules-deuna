@@ -35,7 +35,7 @@ variable "enable_key_rotation" {
 variable "deletion_window_in_days" {
   description = "Días de espera antes de eliminar la llave de forma definitiva (7-30)."
   type        = number
-  default     = 30
+  default     = 1
 
   validation {
     condition     = var.deletion_window_in_days >= 7 && var.deletion_window_in_days <= 30
