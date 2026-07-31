@@ -53,28 +53,11 @@ variable "restrict_public_buckets" {
     default     = true
 }
 
-variable "ignore_public_acls" {
-    description = "A boolean that indicates whether to ignore public ACLs"
-    type        = bool
-    default     = true
-}
-
-variable "restrict_public_buckets" {
-    description = "A boolean that indicates whether to restrict public bucket access"
-    type        = bool
-    default     = true
-}
-
 
 variable "owner_controls" {
     description = "A string that indicates the object ownership setting for the S3 bucket"
     type        = string
     default     = ""
-}
-variable "enable_versioning" {
-    description = "A boolean that indicates whether versioning should be enabled for the S3 bucket"
-    type        = bool
-    default     = false
 }
 
 variable "bucket_policy" {
