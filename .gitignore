@@ -1,4 +1,4 @@
-# Terraform local state (nunca debería existir aquí, pero por si acaso)
+# Terraform local state 
 *.tfstate
 *.tfstate.*
 *.tfstate.backup
@@ -17,7 +17,7 @@ crash.*.log
 # Si quieres versionar ejemplos de tfvars sin datos reales, usa esta excepción:
 !example.tfvars
 
-# Archivos de override (para pruebas locales, nunca deberían commitearse)
+# Archivos de override
 override.tf
 override.tf.json
 *_override.tf
