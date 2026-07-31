@@ -1,11 +1,28 @@
 variable "cluster_identifier" {
   description = "The cluster identifier for the RDS cluster."
-  type        = string  
+  type        = string
+}
+
+variable "vpc_id" {
+  description = "The VPC ID where the cluster security group is created."
+  type        = string
 }
 
 variable "private_subnet_ids" {
   description = "A list of private subnet IDs for the RDS cluster."
   type        = list(string)
+}
+
+variable "allowed_security_group_ids" {
+  description = "Security groups allowed to reach the cluster on db_port (e.g. the ECS app SG). Empty = no ingress (zero-trust default)."
+  type        = list(string)
+  default     = []
+}
+
+variable "db_port" {
+  description = "Port the cluster listens on."
+  type        = number
+  default     = 5432
 }
 
 variable "environment" {
@@ -24,15 +41,21 @@ variable "instance_class" {
   type        = string
 }
 
+variable "reader_count" {
+  description = "Number of reader instances (0 in stage for cost, >=1 in prod for HA)."
+  type        = number
+  default     = 0
+}
+
 variable "db_parameter_group_family" {
   description = "The family of the DB parameter group."
   type        = string
 }
 
 variable "db_engine" {
-  description = "The database engine for the RDS cluster (e.g., aurora, aurora-mysql, aurora-postgresql)."
+  description = "The database engine for the RDS cluster."
   type        = string
-  default     = "postgresql"
+  default     = "aurora-postgresql"
 }
 
 variable "db_engine_version" {
@@ -57,14 +80,15 @@ variable "db_password" {
 }
 
 variable "vpc_security_group_ids" {
-  description = "A list of VPC security group IDs to associate with the RDS cluster."
+  description = "Additional security group IDs to attach to the cluster (the module always creates and attaches its own)."
   type        = list(string)
+  default     = []
 }
 
 variable "backup_retention_period" {
   description = "The number of days to retain backups for the RDS cluster."
   type        = number
-  default     = 1
+  default     = 7
 }
 
 variable "preferred_backup_window" {
@@ -113,13 +137,6 @@ variable "apply_immediately" {
   description = "Specifies whether to apply changes immediately or during the next maintenance window."
   type        = bool
   default     = false
-}
-
-
-variable "instance_count" {
-  description = "The number of instances to create in the RDS cluster."
-  type        = number
-  default     = 1
 }
 
 variable "publicly_accessible" {
