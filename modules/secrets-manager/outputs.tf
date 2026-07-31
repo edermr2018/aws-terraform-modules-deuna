@@ -1,19 +1,20 @@
-output "username" {
-  description = "The username stored in the secret"
-  value       = jsondecode(data.aws_secretsmanager_secret_version.secret_version.secret_string)["username"]
-}
-
-output "password" {
-  description = "The password stored in the secret"
-  value       = jsondecode(data.aws_secretsmanager_secret_version.secret_version.secret_string)["password"]
-}
-
 output "secret_arn" {
-  description = "The ARN of the secret"
-  value       = data.aws_secretsmanager_secret.secret.arn
+  description = "ARN del secreto"
+  value       = one(aws_secretsmanager_secret.this[*].arn)
 }
 
 output "secret_name" {
-  description = "The name of the secret"
-  value       = data.aws_secretsmanager_secret.secret.name
+  description = "Nombre del secreto"
+  value       = one(aws_secretsmanager_secret.this[*].name)
+}
+
+output "username" {
+  description = "Username almacenado en el secreto"
+  value       = var.secret_username
+}
+
+output "password" {
+  description = "Password almacenado en el secreto (para consumo del módulo RDS vía dependency)"
+  value       = var.generate_random_password ? one(random_password.this[*].result) : var.secret_password
+  sensitive   = true
 }
